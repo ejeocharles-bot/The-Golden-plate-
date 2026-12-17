@@ -1,0 +1,109 @@
+/* =========================================================
+   The Golden Plate - script.js
+   This file makes the page interactive.
+   ========================================================= */
+
+/* 1. SETTINGS - change these two lines to your own details.
+   WhatsApp number: country code + number, digits only.
+   Example: 923001234567 (no +, no spaces, no dashes). */
+const WHATSAPP_NUMBER = "15551234567";
+const DEFAULT_MESSAGE = "Hello The Golden Plate, I would like to make an enquiry.";
+
+/* 2. WHATSAPP LINKS
+   Every link with class "wa-link" opens a WhatsApp chat with your number. */
+const waUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(DEFAULT_MESSAGE);
+document.querySelectorAll(".wa-link").forEach(function (link) {
+  link.href = waUrl;
+});
+
+/* 3. MOBILE MENU (the hamburger button) */
+const navToggle = document.getElementById("navToggle");
+const nav = document.getElementById("nav");
+
+navToggle.addEventListener("click", function () {
+  const isOpen = nav.classList.toggle("open");
+  navToggle.classList.toggle("open", isOpen);
+  navToggle.setAttribute("aria-expanded", isOpen);
+});
+
+// Close the menu after tapping a link
+nav.querySelectorAll("a").forEach(function (link) {
+  link.addEventListener("click", function () {
+    nav.classList.remove("open");
+    navToggle.classList.remove("open");
+    navToggle.setAttribute("aria-expanded", "false");
+  });
+});
+
+/* 4. HEADER SHADOW when you scroll down */
+const header = document.querySelector(".site-header");
+window.addEventListener("scroll", function () {
+  header.classList.toggle("scrolled", window.scrollY > 20);
+});
+
+/* 5. MENU FILTER (All, Starters, Mains, ...) */
+const filterButtons = document.querySelectorAll(".filter");
+const dishes = document.querySelectorAll(".dish");
+
+filterButtons.forEach(function (button) {
+  button.addEventListener("click", function () {
+    // Highlight the chosen button
+    filterButtons.forEach(function (b) { b.classList.remove("active"); });
+    button.classList.add("active");
+
+    // Show only the matching dishes
+    const chosen = button.dataset.filter;
+    dishes.forEach(function (dish) {
+      const matches = chosen === "all" || dish.dataset.category === chosen;
+      dish.classList.toggle("hide", !matches);
+      if (matches) {
+        // Restart the small "pop" animation
+        dish.style.animation = "none";
+        dish.offsetHeight; // forces the browser to notice the change
+        dish.style.animation = "";
+      }
+    });
+  });
+});
+
+/* 6. GALLERY POPUP (lightbox) */
+const lightbox = document.getElementById("lightbox");
+const lightboxPlate = document.getElementById("lightboxPlate");
+const lightboxCaption = document.getElementById("lightboxCaption");
+
+document.querySelectorAll(".shot").forEach(function (shot) {
+  shot.addEventListener("click", function () {
+    lightboxPlate.innerHTML = shot.innerHTML; // copies the emoji or photo
+    lightboxCaption.textContent = shot.dataset.caption;
+    lightbox.hidden = false;
+  });
+});
+
+function closeLightbox() {
+  lightbox.hidden = true;
+}
+document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+lightbox.addEventListener("click", function (event) {
+  if (event.target === lightbox) closeLightbox(); // click on the dark area
+});
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") closeLightbox();
+});
+
+/* 7. ENQUIRY FORM -> opens WhatsApp with the message already written */
+document.getElementById("enquiryForm").addEventListener("submit", function (event) {
+  event.preventDefault(); // stops the page from reloading
+
+  const name = document.getElementById("name").value.trim();
+  const guests = document.getElementById("guests").value;
+  const note = document.getElementById("message").value.trim();
+
+  let text = "Hello The Golden Plate, my name is " + name + ". Guests: " + guests + ".";
+  if (note) text += " " + note;
+
+  const url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
+  window.open(url, "_blank");
+});
+
+/* 8. FOOTER YEAR updates itself */
+document.getElementById("year").textContent = new Date().getFullYear();
